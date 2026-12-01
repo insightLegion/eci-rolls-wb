@@ -8,7 +8,8 @@ spend. Items 4-6 need GPU time, which costs money and needs the owner's approval
 `lbR5` was scored on gold with `stage1 2`, but production runs it with `--stage1 0` (the set has no `stage1_nohint`). On the
 parts tested, `stage1 2` gives the same values, far fewer flags and less CPU. See [05-west-bengal.md](05-west-bengal.md).
 
-- Add a new set (for example `lbR5s`) equal to `lbR5` plus `"stage1_nohint": true`.
+- The set `lbR5s` (`lbR5` plus `"stage1_nohint": true`) is defined in `model_sets.json` on the local branch `lang-ben`. No
+  planner uses it yet.
 - Run the owner's gold sets v1.1 and v2 with it, to get the record, unflagged, flag and silent numbers.
 - If the gold numbers hold, OCR S25 again with the new set. It costs about 37 % less CPU than the first run.
 

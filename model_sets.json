@@ -1748,6 +1748,49 @@
    "lang_ben_r5_q_i8": "65fc08649910a35a"
   }
  },
+ "lbR5s": {
+  "about": "lbR5 + stage1_nohint (trideep 2026-12-01, NOT gold-scored: run gold v1.1 / v2 before any use). lbR5 names stage1 2 and its gold was measured with the no-hint cascade, but without stage1_nohint hi_common.set_stage1 gives --stage1 0 in production (S25 summaries: stage1 0, 87-90 % of records flagged, mostly house_no: Tesseract ben reads the Latin n of n0190 as 17). Same models, switches and lexicon as lbR5. Box test, 4 S25 parts (6,288 records): the same values, 7-16 % flagged, 26-37 % less CPU.",
+  "models": [
+   "lang_ben_r5_half_i8",
+   "lang_ben_r5_q_i8"
+  ],
+  "sha256_16": {
+   "lang_ben_r5_half_i8": "ffb19611293d08df",
+   "lang_ben_r5_q_i8": "46e65dfabc98dfb5",
+   "ben_lex.json": "a614fc12184dc934"
+  },
+  "hints": "none",
+  "stage1": 2,
+  "stage1_nohint": true,
+  "lang": "BEN",
+  "aux": [
+   "ben_lex.json"
+  ],
+  "env": {
+   "ECI_ENG_NOHINT": "1",
+   "ECI_BEN_COMP": "1",
+   "ECI_BEN_TOP_CELLS": "0.15",
+   "ECI_BEN_PITCH": "0.1086",
+   "ECI_BEN_LEX": "<models>/ben_lex.json",
+   "ECI_BEN_STAMP_FLAG": "relation_name",
+   "ECI_BEN_HOUSE_PUNCT": "1",
+   "ECI_BEN_CTCVAR": "-5",
+   "ECI_BEN_COMP_DOT": "1",
+   "ECI_BEN_HOUSE_1BD": "1",
+   "ECI_RESCALE_H": "0",
+   "ECI_CODE_VALID": "0",
+   "ECI_PARTNO_LIST": "0",
+   "ECI_DIGIT_CRNN": ""
+  },
+  "tessdata": "ben + eng traineddata (apt tesseract-ocr-ben)",
+  "gold": {
+   "source": "not run"
+  },
+  "charset_sha256_16": {
+   "lang_ben_r5_half_i8": "65fc08649910a35a",
+   "lang_ben_r5_q_i8": "65fc08649910a35a"
+  }
+ },
  "oriN4s": {
   "about": "Odisha SIR Odia (lang-ori round 5 oriN4s, owner 2026-11-26 deploy; silent-first: 0 silent on gold, high flag rate accepted - unflagged 100 % on gold). No hints (no 2027 Odia roll). 2 int8 CRNNs (r11 half + quarter, fine-tuned on real + Opus labels + rare-cluster synth) + Tesseract ori/eng; no cascade (stage1 0, all engines read every box). Serial / EPIC from Tesseract (ECI_ORI_TESS_NUM, the print's Latin digit font is unseen by the CRNNs); Odia parse fixes (ORI_FIX), house/age Latin by CRNN unanimity (ORI_DIGITS), out-of-lexicon name flag (ECI_ORI_LEX=F, ori_lex.json in the engine), component line slicing (ORI_SLICE, ORI_SPLIT2). Native-resolution pages (ECI_RESCALE_H=0). Engine branch lang-ori c02dd0a. Gold (696 boxes, ACs 1 35 64 91 106 124): record 94.54 %, unflagged 100 % (233 unflagged records, 0 silent), flag 66.52 %, EPIC 100 %. Held-out flag 82.1 %.",
   "models": [
