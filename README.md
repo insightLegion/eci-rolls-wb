@@ -1,38 +1,25 @@
-# eci-rolls
+# eci-rolls-wb
 
-Electoral rolls of Uttar Pradesh (ECI, voters.eci.gov.in), Hindi, all 403 assembly constituencies (ACs). Public records.
+Private working copy of `s1d-labs/eci-rolls` for the West Bengal (S25) Bengali electoral rolls: OCR accuracy, cover-total
+checks and GPU training of the Bengali line readers. Made on 1 Dec 2026, at the owner's request.
 
-Rolls in scope: SIR draft roll 2026, SIR final roll 2026, SSR draft roll 2027. Supplement-2 and -3 (2026) are skipped (owner
-2026-11-22). The portal serves them only through its captcha form.
+- Source: `s1d-labs/eci-rolls` commit `2ac0889` (owner: Sarthak). The engine, the models in `models/` and the measurements in
+  `docs/GPU_RESULT.md` are the owner's work. The upstream README is `README-upstream.md`.
+- Not copied: the hub workflows (`.github/`). This repo does not run as a pool family. The hub projects stay in `s1d-labs/eci-rolls`.
+- Data: bucket `eci-rolls` (read key from the owner). Nothing from the bucket is stored in this repo.
 
-## Projects and tasks
+## Start here
 
-| Project | Task | Queue item | Output (bucket `eci-rolls`) |
-|---|---|---|---|
-| `eci-rolls-up` | `fetch` | `<roll>/<ac>` (3 x 403) | `pdf/<roll>/<ac>/<file name>`, `parts/<roll>/<ac>.json`; one hub record per PDF (bytes, sha256, Last-Modified, polling station name) |
-| `eci-rolls-up-2027` | `textlayer` | `<ac>` (seeded by `plan.py`) | `text/<ac>.jsonl.gz` (every voter record of the 2027 draft, from the PDF text layer), `hints/<ac>.jsonl.gz`, `text/<ac>.summary.json` |
-| `eci-rolls-up-ocr` | `ocr` | `<ac>-<part>` (seeded by `plan.py`) | `ocr/<ac>/<part>.jsonl.gz` (one record per voter box of the SIR draft and final 2026), `ocr/<ac>/<part>.summary.json` |
+1. Read [docs/README.md](docs/README.md): a beginner guide to the pipeline, the OCR engine and the state of West Bengal.
+2. Set up: `python3 -m venv ~/.venvs/eci && ~/.venvs/eci/bin/pip install -r requirements.txt pytest`, then
+   `sudo apt install tesseract-ocr-ben` and `~/.venvs/eci/bin/python -m pytest tests -q`.
 
-- **fetch:** one call to the portal's part-list API (`eci_api.py`; the page encrypts the request body, the same is done here).
-  Then each part PDF comes from its fixed public path `https://voters.eci.gov.in/eroll/<year>/s24/<roll type>/<ac>/<file>`, the
-  same GET that the portal's page makes after its form. Each PDF is fetched once.
-- **textlayer:** `eciocr/textlayer/parse_textlayer.py`. There is no OCR. The script repairs the text-layer artefacts of the
-  2027 PDFs and checks the record counts against each PDF's cover totals.
-- **ocr:** `eciocr/prod/eci_ocr.py` with the int8 CRNN models in `models/` and Tesseract 5 (hin, eng), on the runner's 4 CPUs. There is
-  no LLM and no network use apart from the hub. The 2027 records of the same AC are used only to confirm readings, never as values.
-  - Measured on a 4,266-box gold set (180 pages from 3 ACs): 97.84 % of voter records have every field right (95 % CI
-    97.13–98.43). 4.5 % of records are flagged, and 99.63 % of unflagged records are right.
-  - Speed: about 1.2–1.4 s per page.
-  - Every record keeps its `flags` (fields where the engines disagree).
-- **plan.py** (workflow `plan`, every 20 minutes) seeds `textlayer` once an AC's 2027 roll is fetched. It seeds `ocr` once the AC's SIR
-  draft, SIR final and 2027 text are done.
+## Changes in this repo (after the import)
 
-## Running
+- `docs/`: the beginner guide, the West Bengal findings and the future scope.
+- `ECI_SERIAL_SUFFIX` (`eciocr/prod/eci_ocr.py`, default off) and `tests/test_serial_suffix.py`.
+- Model set `lbR5s` = `lbR5` + `stage1_nohint` (not gold-scored).
 
-- `setup` workflow: registers the projects and seeds `eci-rolls-up`. The input `fetch_acs` (for example `174,86`) seeds only
-  those ACs. Run it again with an empty input for all 403.
-- `check` workflow (every push): tests, then `scrape-check` of `fetch` on 2 items with 2 PDFs each (`ECI_MAX_PARTS=2`).
-- Locally: `python -m pytest tests`; `scrape-check --project eci-rolls-up --task fetch --env ECI_MAX_PARTS=2 --items 2`.
+## Credit
 
-The code in `eciocr/` is copied unchanged from the benchmark (methods and measurements: paper "Reading Hindi electoral rolls
-without an LLM", 2026-11-22).
+Work in this repo by Trideep Sasmal ([InsightLegion](https://github.com/insightLegion)).
