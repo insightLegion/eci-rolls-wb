@@ -73,7 +73,16 @@ First comparison (hub record counts vs printed totals, 6,188 parts):
 - Final 2026: the OCR count is higher in most parts, because the final roll prints entries under a `Q` stamp and the
   repair adds deleted entries. In AC 89 part 195, the 1,071 final records without a status code equal the cover's 1,071.
 
-The rule for the final roll is being measured on all 43 AC-rolls (see the working report).
+Rule test on the bucket records (808 parts counted on 1 Dec; records with `not_voter_box` left out):
+
+| Rule | Draft 2026 (182 parts) | Final 2026 (626 parts) |
+|---|---|---|
+| all records | 98.35 % equal | 62.62 % equal |
+| minus repair entries (`deleted_in_final`) | 98.35 % | 71.57 % |
+| minus repair entries, minus code `Q` | **98.35 %** | **98.56 %** |
+
+So the check per PDF is: records, minus `not_voter_box`, minus repair entries, minus code `Q` = cover total. Codes `#`,
+`E` and `S` count as electors. The parts that differ (1-6 records) are the review list for missing or extra boxes.
 
 ## How to look at the data yourself
 
