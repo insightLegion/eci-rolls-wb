@@ -1,4 +1,44 @@
-# CLAUDE.md: how this repo works (s1d-labs scrape pool family)
+# CLAUDE.md: eci-rolls-wb (trideep's private working repo)
+
+## What this folder is
+
+- `~/eci-rolls` is the git repo **`insightLegion/eci-rolls-wb` (PRIVATE)**. Keep it private. Open this folder in VS Code:
+  a new folder resets the chat.
+- It is a copy of `s1d-labs/eci-rolls` (owner Sarthak) at commit `2ac0889`, made on 1 Dec 2026 at Sarthak's request, plus
+  trideep's work for West Bengal (S25) Bengali rolls: `docs/`, `train_ben/`, `ECI_SERIAL_SUFFIX`, model set `lbR5s`.
+  `.github/` (hub workflows) was not copied: this repo does not run as a pool family.
+- `upstream/` (git-ignored) is a clone of `s1d-labs/eci-rolls` for reference. trideep has READ access there; forks are off.
+  Sarthak's new changes: `git -C upstream pull --ff-only`, then `git -C upstream log --oneline 2ac0889..HEAD` and
+  `git -C upstream diff 2ac0889..HEAD -- <path>`. Bring a change here by hand or with
+  `git -C upstream diff 2ac0889..HEAD -- <path> | git apply`, then note the new base commit here.
+- Upstream base commit: `2ac0889`.
+- Local only, never committed: `personal.md` (trideep's rules: read it first), `report-*.md` (working reports),
+  `.remember/` (all in `.git/info/exclude`).
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Beginner guide, West Bengal findings, future scope | `docs/README.md` and the pages it lists |
+| Bengali training: dataset, trainer, export, Vast tooling | `train_ben/` (`README.md` there) |
+| OCR engine, parsers, layout | `eciocr/` (unchanged from upstream except `ECI_SERIAL_SUFFIX`) |
+| Model sets / models | `model_sets.json`, `models/` (`lbR5` = production Bengali; `lbR5s` = + `stage1_nohint`, not gold-scored) |
+| Line datasets (not in git) | `~/data/ben-lines/` (big files go to the bucket `s1d-labs-trideep` with `mybucket`) |
+| Bucket of the ECI PDFs and OCR output (read key) | `eci-rolls`, key in `~/.config/s1d/eci-rolls.env` |
+| Vast.ai key, budget | `~/.config/s1d/vast.env`, `~/.config/s1d/vast-budget.txt` |
+
+## Rules for this repo
+
+- Commits as trideep, with no `Co-Authored-By` or "Generated with" line. Small commits; push to `origin` (the private repo).
+- Python: `~/.venvs/eci`. Tests: `~/.venvs/eci/bin/python -m pytest tests -q` (all must pass).
+- Vast.ai: the account is Sarthak's. Cap for trideep: **US$25 total**. Label instances `trideep-ben-*`, never `eci-*`.
+  The watchdog (tmux `vast-watchdog`, `train_ben/vast/watchdog.py`) destroys them at US$22. Never touch other instances.
+- A new `ECI_*` switch must be named in the env of the sets that `tests/test_lang_ocr.py` checks. New model = new set name.
+- Accuracy claims need a gold set. Sarthak's gold sets are not in git; trideep's hand-checked sets are indicators only.
+
+---
+
+# Family reference (from upstream `CLAUDE.md`)
 
 This repo is one **family** of the s1d-labs scrape pool: scrapers that run on members' GitHub Actions minutes, coordinated by
 scrape-hub (https://scrape.s1d.me). The hub is generic: it hands out queue items, sets speed per site, signs file uploads, and tracks
