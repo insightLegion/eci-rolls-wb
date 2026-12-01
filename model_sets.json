@@ -1791,6 +1791,50 @@
    "lang_ben_r5_q_i8": "65fc08649910a35a"
   }
  },
+ "lbR5sm": {
+  "about": "lbR5s + ECI_BEN_S1_RISK='মু' (trideep 2026-12-02, NOT gold-scored by the owner: run gold v1.1 / v2 before any use). Both CRNNs add a u-kar after ম in some names (print মহাঃ / মকিম / মসলেম, read মুহাঃ / মুকিম / মুসলেম); in stage 1 they agree, so Tesseract never sees the box and the error is silent. The switch sends stage-1 boxes whose agreed name or relation name has 'মু' to stage 2. Hand-checked indicator set (360 held-out boxes, 18 PDFs, trideep's gold_ben_v0): lbR5 93.61 % record, 84.44 % flagged, 1 silent; lbR5s 93.61 %, 18.61 %, 5 silent; lbR5sm 93.61 %, 22.78 %, 2 silent, CPU +3 % against lbR5s.",
+  "models": [
+   "lang_ben_r5_half_i8",
+   "lang_ben_r5_q_i8"
+  ],
+  "sha256_16": {
+   "lang_ben_r5_half_i8": "ffb19611293d08df",
+   "lang_ben_r5_q_i8": "46e65dfabc98dfb5",
+   "ben_lex.json": "a614fc12184dc934"
+  },
+  "hints": "none",
+  "stage1": 2,
+  "stage1_nohint": true,
+  "lang": "BEN",
+  "aux": [
+   "ben_lex.json"
+  ],
+  "env": {
+   "ECI_ENG_NOHINT": "1",
+   "ECI_BEN_COMP": "1",
+   "ECI_BEN_TOP_CELLS": "0.15",
+   "ECI_BEN_PITCH": "0.1086",
+   "ECI_BEN_LEX": "<models>/ben_lex.json",
+   "ECI_BEN_STAMP_FLAG": "relation_name",
+   "ECI_BEN_HOUSE_PUNCT": "1",
+   "ECI_BEN_CTCVAR": "-5",
+   "ECI_BEN_COMP_DOT": "1",
+   "ECI_BEN_HOUSE_1BD": "1",
+   "ECI_RESCALE_H": "0",
+   "ECI_CODE_VALID": "0",
+   "ECI_PARTNO_LIST": "0",
+   "ECI_DIGIT_CRNN": "",
+   "ECI_BEN_S1_RISK": "মু"
+  },
+  "tessdata": "ben + eng traineddata (apt tesseract-ocr-ben)",
+  "gold": {
+   "source": "not run (owner gold); indicator: gold_ben_v0 360 boxes 93.61 % record, 99.28 % unflagged, 22.78 % flagged, 2 silent"
+  },
+  "charset_sha256_16": {
+   "lang_ben_r5_half_i8": "65fc08649910a35a",
+   "lang_ben_r5_q_i8": "65fc08649910a35a"
+  }
+ },
  "oriN4s": {
   "about": "Odisha SIR Odia (lang-ori round 5 oriN4s, owner 2026-11-26 deploy; silent-first: 0 silent on gold, high flag rate accepted - unflagged 100 % on gold). No hints (no 2027 Odia roll). 2 int8 CRNNs (r11 half + quarter, fine-tuned on real + Opus labels + rare-cluster synth) + Tesseract ori/eng; no cascade (stage1 0, all engines read every box). Serial / EPIC from Tesseract (ECI_ORI_TESS_NUM, the print's Latin digit font is unseen by the CRNNs); Odia parse fixes (ORI_FIX), house/age Latin by CRNN unanimity (ORI_DIGITS), out-of-lexicon name flag (ECI_ORI_LEX=F, ori_lex.json in the engine), component line slicing (ORI_SLICE, ORI_SPLIT2). Native-resolution pages (ECI_RESCALE_H=0). Engine branch lang-ori c02dd0a. Gold (696 boxes, ACs 1 35 64 91 106 124): record 94.54 %, unflagged 100 % (233 unflagged records, 0 silent), flag 66.52 %, EPIC 100 %. Held-out flag 82.1 %.",
   "models": [
