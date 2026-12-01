@@ -252,11 +252,11 @@ def process_item(out, g, ac, part, workers):
                              roll=rec['roll'], src=src, reads=reads))
             st[f'{field}_{src}'] += 1
     gold = []
-    if split_ == 'heldout' and recs and int(hashlib.md5(iid.encode()).hexdigest(), 16) % 3 == 0:
+    if split_ == 'heldout' and recs:   # gold candidates: 20 boxes of one PDF of every held-out item (pack keeps 400)
         rnd = random.Random(iid)
         roll = rnd.choice(sorted(keys))
         vb = [r for r in recs if r['roll'] == roll and not r.get('not_voter_box')]
-        for r in rnd.sample(vb, min(10, len(vb))):
+        for r in rnd.sample(vb, min(20, len(vb))):
             gold.append(dict(pdf_key=keys[roll], pdf=os.path.basename(keys[roll]), roll=roll, ac=ac, part=part, page=r['page'],
                              box=r['box'], bbox=r['bbox'], **{f: r.get(f) for f in ('code', 'serial_no', 'epic', 'name', 'relation_label',
                              'relation_name', 'house_no', 'age', 'gender', 'flags')}))
