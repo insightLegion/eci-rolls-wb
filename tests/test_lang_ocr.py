@@ -28,7 +28,7 @@ PASS |= {"ECI_NOHINT_SLACK", "ECI_PAN_DARK", "ECI_PAN_HOOK", "ECI_PAN_COMP", "EC
 PASS |= {"ECI_STAGE1_N", "ECI_BEN_COMP", "ECI_BEN_COMP_CUT", "ECI_BEN_COMP_ZONE", "ECI_BEN_COMP_UP", "ECI_BEN_COMP_DOT",
          "ECI_BEN_COMP_DARK", "ECI_BEN_STAMP", "ECI_BEN_STAMP_CORE", "ECI_BEN_TOP_CELLS", "ECI_BEN_PITCH", "ECI_BEN_LEX",
          "ECI_BEN_LEX_M", "ECI_BEN_LEX_R", "ECI_BEN_STAMP_FLAG", "ECI_BEN_HOUSE_PUNCT", "ECI_BEN_HOUSE_1BD", "ECI_BEN_CTCVAR",
-         "ECI_BEN_KEEP_ASM"}
+         "ECI_BEN_KEEP_ASM", "ECI_BEN_LEX_DEL"}
 # eng-lowres (2026-11-30): ECI_LINE_DUMP writes line crops + raw reads for training data / review only (no decision)
 PASS |= {"ECI_LINE_DUMP"}
 # lang-ori (2026-11-26): Odia SIR switches (oriN4s); no effect on the English / Tamil sets (lang != ORI)

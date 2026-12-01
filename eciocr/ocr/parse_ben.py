@@ -230,13 +230,34 @@ def mark_variants(t):
     return out
 
 
-def lex_suspect(value, path):
+# wb-night (2026-12-02): ECI_BEN_LEX_DEL=1 also questions a mark that was read: the CRNNs add a u-kar after ম (মুহাঃ for
+# মহাঃ, মুসলেম for মসলেম) or a chandrabindu (সাঁহা) that the print does not have (hand check of 360 held-out boxes).
+# Default off: the sets scored so far ran without it.
+LEX_DEL = _os.environ.get('ECI_BEN_LEX_DEL', '0') == '1'
+_DROP = set('ুূৃঁ়')
+_DENUK = {'ড়': 'ড', 'ঢ়': 'ঢ', 'য়': 'য'}
+
+
+def mark_removals(t):
+    """One-mark deletions of token t: a u / uu / ri sign, chandrabindu, nukta (also in the precomposed letters) or a reph."""
+    out = set()
+    for i, c in enumerate(t):
+        if c in _DROP: out.add(t[:i] + t[i + 1:])
+        if c in _DENUK: out.add(t[:i] + _DENUK[c] + t[i + 1:])
+        if t[i:i + 2] == 'র্' and i + 2 < len(t) and t[i + 2] in _CONS: out.add(t[:i] + t[i + 2:])
+    out.discard(t)
+    return out
+
+
+def lex_suspect(value, path, deletions=None):
     """True when a token of value has a one-mark variant that the lexicon saw far more often."""
     global _LEX
     if _LEX is None:
         import json
         _LEX = json.load(open(path))
+    dele = LEX_DEL if deletions is None else deletions
     for t in re.findall(r'[ঀ-৿]+', value or ''):
         n = _LEX.get(t, 0)
-        if any(_LEX.get(v, 0) >= max(LEX_M, LEX_R * (n + 1)) for v in mark_variants(t)): return True
+        vs = mark_variants(t) | (mark_removals(t) if dele else set())
+        if any(_LEX.get(v, 0) >= max(LEX_M, LEX_R * (n + 1)) for v in vs): return True
     return False
