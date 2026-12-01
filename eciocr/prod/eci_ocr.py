@@ -494,6 +494,7 @@ BEN_STAMP_FLAG = [f for f in os.environ.get('ECI_BEN_STAMP_FLAG', '').split(',')
 BEN_HOUSE_PUNCT = os.environ.get('ECI_BEN_HOUSE_PUNCT', '0') == '1'   # lang-ben r3: flag a house value that is empty, '.' or ','
 BEN_HOUSE_1BD = os.environ.get('ECI_BEN_HOUSE_1BD', '0') == '1'   # lang-ben r5: flag a house value that is one Bengali digit
 BEN_CTCVAR = float(os.environ['ECI_BEN_CTCVAR']) if os.environ.get('ECI_BEN_CTCVAR') else None   # lang-ben r4: CTC mark-variant guard
+BEN_S1_RISK = re.compile(os.environ['ECI_BEN_S1_RISK']) if os.environ.get('ECI_BEN_S1_RISK') else None   # wb-night: stage-2 pattern for agreed names
 BEN_COMP = os.environ.get('ECI_BEN_COMP', '1') == '1'   # lang-ben r2: lines by ink components (keeps u-kar hooks, i-kar tops, reph)
 
 
@@ -1279,7 +1280,12 @@ def process_page(task):
         if ENG_STAMPBOX:
             for i, r in enumerate(reads):
                 if _eng_stampbox(segs_list[i], r, _E.names[:2]): stampbox.add(i)
-        need = [i for i, r in enumerate(reads) if decide_box(r, names1, pix[i], {}, stamps[i], lang, stage1=True, nocv=True)[1] or i in stampbox]
+        need = []
+        for i, r in enumerate(reads):
+            o1, f1 = decide_box(r, names1, pix[i], {}, stamps[i], lang, stage1=True, nocv=True)[:2]
+            # wb-night: an agreed Bengali name with a risky mark pattern (ECI_BEN_S1_RISK, e.g. 'মু') goes to stage 2 too
+            risky = BEN_S1_RISK is not None and lang == 'BEN' and any(BEN_S1_RISK.search(o1.get(f) or '') for f in ('name', 'relation_name'))
+            if f1 or i in stampbox or risky: need.append(i)
         if need:
             more = _E.read_boxes([segs_list[i] for i in need], _OPT['tmp'], tm, crnn_idx=set(range(2, len(_E.crnn))),
                                  tess_groups={'line', 'num', 'epic'}, lang=lang)
