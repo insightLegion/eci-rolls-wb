@@ -61,9 +61,21 @@ def test_xroll_needs_plausible_value():
     other = dict(roll='S25-2025-FIR', epic='NEV1667500', name='সুমিতা রায়চৌধুরী', flags=[])   # another person's name: dropped
     out = by_field(M.label_box(rec(flags=['name']), M.build_index([other])))
     assert 'name' not in out
-    near = dict(other, name='মামুনী অধিকারী')   # one mark from the majority read: kept
-    out = by_field(M.label_box(rec(flags=['name']), M.build_index([near])))
+    near = dict(other, name='মামুনী অধিকারী')   # one mark from the read: dropped while both CRNNs agree on 'মামুনি' (another print)
+    assert 'name' not in by_field(M.label_box(rec(flags=['name']), M.build_index([near])))
+    r = rec(flags=['name'])
+    r['line_reads']['crnn_b']['line0'] = 'নাম : মামুনু অধিকারী'   # the CRNNs disagree: the near value is kept
+    out = by_field(M.label_box(r, M.build_index([near])))
     assert out['name'] == ('নাম : মামুনী অধিকারী', 'xroll')
+
+
+def test_xroll_age_same_year_only():
+    r = rec(flags=['age'])
+    r['line_reads']['crnn_b']['line3'] = 'বয়স : 28 লিঙ্গ : মহিলা'
+    other25 = dict(roll='S25-2025-DR', epic='NEV1667500', age='29', gender='মহিলা', flags=[])
+    assert 'age' not in by_field(M.label_box(r, M.build_index([other25])))
+    other26 = dict(other25, roll='S25-2026-FIR')
+    assert by_field(M.label_box(r, M.build_index([other26])))['age'] == ('বয়স : 29 লিঙ্গ : মহিলা', 'xroll')
 
 
 def test_xroll_epic_resolved_from_engine_read():

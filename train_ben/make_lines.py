@@ -9,7 +9,8 @@ ECI_LINE_DUMP (eci_ocr.py ~line 1545): every line crop as PNG (the crop the CRNN
 engine's raw line text. Labels (label_box): line text = CRNN majority read with the value part replaced by the confirmed value.
   agree  the field is unflagged in this record (all engines agreed); kept 1 in 4 (name, relation) or 1 in 8 (house, age, epic, serial)
   xroll  the field is flagged here, the same EPIC is unflagged in another S25 roll (2026 DR / FIR, 2025 DR / FIR of the same
-         AC + part) with value V, and V is plausible (an engine read V, or Levenshtein(label, majority read) <= 2); all kept
+         AC + part; age: same year only) with value V, and V is plausible (an engine read V, or Levenshtein(label, majority
+         read) <= 2 while the two CRNNs disagree: when they agree on another text, the other roll printed another spelling); all kept
 Everything else is dropped; boxes with code Q, stamps or wrap lines give xroll lines only. Pixel-identical crops (draft and
 final often share them) are written once. Held-out ACs: ac % 10 == 7. Items are done in rounds over all ACs (resumable: an item
 with OUT/<split>/parts/<item>.jsonl is done). Big files stay in OUT (outside git); PDFs are deleted after use, except the PDFs of
@@ -74,20 +75,24 @@ def line_text(role, read, v):
     return pre + v[VALUE[role]]
 
 
-def plausible(text, role, v, maj, reads):
-    """xroll rule: some engine read the value exactly, or the label is within Levenshtein 2 of the CRNN majority read."""
-    if any(text == r for r in reads) or Levenshtein.distance(text, maj) <= 2: return True
+def plausible(text, role, v, maj, reads, crnn):
+    """xroll rule: some engine read the value exactly, or the label is within Levenshtein 2 of the CRNN majority read while the
+    CRNNs do not agree with each other. CRNNs that agree on another text mostly see another print (the other roll prints a
+    corrected or different spelling: 'নিমল' here, 'নির্মল' there), so the other roll's value is then not this crop's text."""
     val = v.get(VALUE.get(role, ''), '')
-    return len(val) >= 2 and any(val in r for r in reads)
+    if any(text == r for r in reads) or (len(val) >= 2 and any(val in r for r in reads)): return True
+    return len(set(crnn)) > 1 and Levenshtein.distance(text, maj) <= 2
 
 
 def other_values(index, epic, roll):
     """index: {epic: {roll: production record}} (records whose EPIC is unflagged and unique in their roll). -> {field: V} of the
-    fields that are unflagged in another roll than `roll`, where those rolls do not disagree."""
+    fields that are unflagged in another roll than `roll`, where those rolls do not disagree. Age only from a roll of the same year."""
     vals = collections.defaultdict(set)
+    year = (roll or '').split('-')[1:2]
     for r2, o in (index.get(epic) or {}).items():
         if r2 == roll: continue
         for f in ('name', 'relation_label', 'relation_name', 'house_no', 'age', 'gender', 'epic'):
+            if f == 'age' and r2.split('-')[1:2] != year: continue   # the age changes from one roll year to the next
             if f not in (o.get('flags') or []) and o.get(f): vals[f].add(o[f])
     return {f: s.pop() for f, s in vals.items() if len(s) == 1}
 
@@ -144,7 +149,7 @@ def label_box(rec, index):
         maj = order[0]
         text = next((t for t in (line_text(role, r, v) for r in order) if t), None)
         if not text: continue
-        if src == 'xroll' and not plausible(text, role, v, maj, list(reads.values())): continue
+        if src == 'xroll' and not plausible(text, role, v, maj, list(reads.values()), cr): continue
         out.append((key, FIELD[role], unicodedata.normalize('NFC', text), src, {e: lr[e].get(key, '') for e in lr if key in lr[e]}))
     return out
 
@@ -316,7 +321,7 @@ def run(a):
     n = counts(out)
     want = {'train': a.train, 'heldout': a.heldout}
     print(f'{len(items)} items planned; lines so far {dict(n)}', flush=True)
-    todo = iter(items)
+    todo, fails = iter(items), 0
     with cf.ProcessPoolExecutor(a.jobs) as ex:
         fut = set()
         while True:
@@ -333,7 +338,11 @@ def run(a):
                 try:
                     iid, st = f.result()
                 except Exception as e:   # noqa: BLE001  one bad item must not stop the run (retried on the next start)
-                    print('FAILED', type(e).__name__, str(e)[:300], flush=True); continue
+                    print('FAILED', type(e).__name__, str(e)[:300], flush=True)
+                    fails += 1
+                    if fails >= 5: print('5 failures in a row: stopping', flush=True); todo = iter(())
+                    continue
+                fails = 0
                 if st:
                     n['heldout' if heldout(int(iid.split('_')[1])) else 'train'] += st['lines']
                     print(time.strftime('%H:%M:%S'), iid, 'lines', st['lines'], 'cpu', st['cpu_s'], 'wall', st['wall_s'], 'total', dict(n),
