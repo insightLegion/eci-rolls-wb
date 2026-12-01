@@ -1,0 +1,117 @@
+{
+ "peak_worker_rss_mb": 148,
+ "inputs": [
+  "/root/gold/pdf/2025-EROLLGEN-S08-29-FinalRoll-Revision1-HIN-134-WI.pdf"
+ ],
+ "crnn": [
+  "/app/models/j5r2_s11x0",
+  "/app/models/j5r2_s9x0",
+  "/app/models/j5r2_s4x0",
+  "/app/models/j5r2_s3x0"
+ ],
+ "engines": [
+  "crnn_j5r2_s11x0",
+  "crnn_j5r2_s9x0",
+  "crnn_j5r2_s4x0",
+  "crnn_j5r2_s3x0",
+  "tess"
+ ],
+ "hint_2027": "/root/gold/nohint.jsonl",
+ "cache_in": 0,
+ "cache_out": 0,
+ "workers": 2,
+ "ort_threads": 1,
+ "crnn_sorted": true,
+ "wall_s": 3.0,
+ "pdfs": [
+  {
+   "pdf": "2025-EROLLGEN-S08-29-FinalRoll-Revision1-HIN-134-WI.pdf",
+   "kind": "SIR",
+   "pages": 14,
+   "state": "S08",
+   "ac": 29,
+   "roll_part": 134,
+   "voter_pages": 1,
+   "skipped_pages": [],
+   "records": 30,
+   "not_voter_boxes": 0,
+   "epic_from_2027": 0,
+   "post_rules": {},
+   "serial_check": {
+    "records": 30,
+    "first": 31,
+    "last": 60,
+    "records_equal_last": false,
+    "missing": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30
+    ],
+    "n_missing": 30,
+    "duplicates": [],
+    "sequence_breaks": 0,
+    "unreadable": 0,
+    "confirmed_by_sequence": 0
+   },
+   "worker_s_per_voter_page": 2.76,
+   "worker_s_total": 2.8,
+   "stage_s": {
+    "extract": 0.0,
+    "layout": 0.0,
+    "segment": 0.1,
+    "heading": 0.0,
+    "crnn": 0.2,
+    "tess": 2.3,
+    "decide": 0.0
+   },
+   "flagged_records": 7,
+   "flag_rate": 0.2333,
+   "flags_by_field": {
+    "epic": 4,
+    "name": 3,
+    "relation_name": 2
+   },
+   "hint_matched": 0,
+   "sections": [
+    "1-बसान"
+   ]
+  }
+ ],
+ "crnn_device": "cuda:NVIDIA GeForce RTX 4090",
+ "records": 30,
+ "voter_pages": 1,
+ "s_per_voter_page_wall": 2.96,
+ "flag_rate": 0.2333,
+ "flags_by_field": {
+  "epic": 4,
+  "name": 3,
+  "relation_name": 2
+ }
+}

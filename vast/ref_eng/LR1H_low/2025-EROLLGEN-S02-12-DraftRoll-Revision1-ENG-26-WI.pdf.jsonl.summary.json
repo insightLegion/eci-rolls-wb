@@ -1,0 +1,93 @@
+{
+ "peak_worker_rss_mb": 218,
+ "inputs": [
+  "/tmp/claude-1002/-home-sarthak-projects-eci-data/eac5c043-de53-59fe-9b4f-26c8e3508611/scratchpad/lowres/root/pdf/2025-EROLLGEN-S02-12-DraftRoll-Revision1-ENG-26-WI.pdf"
+ ],
+ "crnn": [
+  "/home/sarthak/projects/s1d-labs/eci-rolls-eng-merge/models/englr1_lr1sa_q0",
+  "/home/sarthak/projects/s1d-labs/eci-rolls-eng-merge/models/englr1_lr1g2_q0",
+  "/home/sarthak/projects/s1d-labs/eci-rolls-eng-merge/models/englr1_lr1db_q2",
+  "/home/sarthak/projects/s1d-labs/eci-rolls-eng-merge/models/englr1_lr1d3_q2"
+ ],
+ "engines": [
+  "crnn_englr1_lr1sa_q0",
+  "crnn_englr1_lr1g2_q0",
+  "crnn_englr1_lr1db_q2",
+  "crnn_englr1_lr1d3_q2",
+  "tess",
+  "tess2"
+ ],
+ "hint_2027": null,
+ "cache_in": 0,
+ "cache_out": 0,
+ "workers": 1,
+ "ort_threads": 1,
+ "crnn_sorted": true,
+ "wall_s": 2.7,
+ "pdfs": [
+  {
+   "pdf": "2025-EROLLGEN-S02-12-DraftRoll-Revision1-ENG-26-WI.pdf",
+   "kind": "SIR",
+   "pages": 12,
+   "state": "S02",
+   "ac": 12,
+   "roll_part": 26,
+   "lang": "ENG",
+   "voter_pages": 1,
+   "skipped_pages": [
+    12
+   ],
+   "records": 30,
+   "not_voter_boxes": 0,
+   "epic_from_2027": 0,
+   "post_rules": {},
+   "epic_by_prefix": 0,
+   "unan": 0,
+   "stamp3": 0,
+   "lex_guard": 2,
+   "serial_check": {
+    "records": 30,
+    "first": 1,
+    "last": 30,
+    "records_equal_last": true,
+    "missing": [],
+    "n_missing": 0,
+    "duplicates": [],
+    "sequence_breaks": 0,
+    "unreadable": 0,
+    "confirmed_by_sequence": 0
+   },
+   "worker_s_per_voter_page": 2.37,
+   "worker_s_total": 2.4,
+   "stage2_boxes": 0,
+   "tess_lazy_reads": 0,
+   "stamp_set_boxes": 0,
+   "stage_s": {
+    "extract": 0.1,
+    "layout": 0.0,
+    "segment": 0.2,
+    "heading": 0.1,
+    "crnn": 1.8,
+    "tess": 0.1,
+    "decide": 0.0
+   },
+   "flagged_records": 2,
+   "flag_rate": 0.0667,
+   "flags_by_field": {
+    "name": 2
+   },
+   "hint_matched": 0,
+   "sections": [
+    "1-DIPIK"
+   ]
+  }
+ ],
+ "crnn_device": "cpu",
+ "records": 30,
+ "voter_pages": 1,
+ "s_per_voter_page_wall": 2.69,
+ "flag_rate": 0.0667,
+ "flags_by_field": {
+  "name": 2
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "peak_worker_rss_mb": 144,
+ "inputs": [
+  "/root/gold/pdf/2026-SUPPLEMENTGEN-S24-86-2-all_together-HIN-1-WI.pdf"
+ ],
+ "crnn": [
+  "/app/models/j5r2_s11x0",
+  "/app/models/j5r2_s9x0",
+  "/app/models/j5r2_s4x0",
+  "/app/models/j5r2_s3x0"
+ ],
+ "engines": [
+  "crnn_j5r2_s11x0",
+  "crnn_j5r2_s9x0",
+  "crnn_j5r2_s4x0",
+  "crnn_j5r2_s3x0",
+  "tess"
+ ],
+ "hint_2027": "/root/gold/nohint.jsonl",
+ "cache_in": 0,
+ "cache_out": 0,
+ "workers": 2,
+ "ort_threads": 1,
+ "crnn_sorted": true,
+ "wall_s": 1.5,
+ "pdfs": [
+  {
+   "pdf": "2026-SUPPLEMENTGEN-S24-86-2-all_together-HIN-1-WI.pdf",
+   "kind": "SUP",
+   "pages": 3,
+   "state": "S24",
+   "ac": 86,
+   "roll_part": 1,
+   "voter_pages": 1,
+   "skipped_pages": [],
+   "records": 8,
+   "not_voter_boxes": 0,
+   "epic_from_2027": 0,
+   "post_rules": {},
+   "worker_s_per_voter_page": 1.28,
+   "worker_s_total": 1.3,
+   "stage_s": {
+    "extract": 0.0,
+    "layout": 0.0,
+    "segment": 0.0,
+    "heading": 0.0,
+    "crnn": 0.1,
+    "tess": 1.0,
+    "decide": 0.0
+   },
+   "flagged_records": 1,
+   "flag_rate": 0.125,
+   "flags_by_field": {
+    "house_no": 1
+   },
+   "hint_matched": 0,
+   "sections": [
+    "विलोपन की सूची"
+   ]
+  }
+ ],
+ "crnn_device": "cuda:NVIDIA GeForce RTX 4090",
+ "records": 8,
+ "voter_pages": 1,
+ "s_per_voter_page_wall": 1.49,
+ "flag_rate": 0.125,
+ "flags_by_field": {
+  "house_no": 1
+ }
+}
