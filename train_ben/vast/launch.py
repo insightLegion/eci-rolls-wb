@@ -6,7 +6,7 @@
 Offer filter: 1 GPU of --gpus, reliability >= 0.98, inet_down >= 200 Mbps, disk >= 60 GB, dph_total <= 0.60 (with 60 GB disk),
 verified, CUDA >= 12.4, not in --exclude-geo; cheapest dph_total wins. Label trideep-ben-<name> (never eci-*: the owner's
 tooling destroys eci-* boxes; watchdog.py destroys trideep-ben-* boxes over budget). Refuses to rent when watchdog.py is not
-running or when dph x --hours would pass the budget. Steps: create, wait for ssh, copy a git bundle of --branch, box_setup.sh
+running or when dph x --hours would pass the budget. Steps: create, wait for ssh, copy a git archive of --branch (train_ben/ + lbR5 models), box_setup.sh
 and the data (or DATA_URL), run box_setup.sh, start `train_crnn.py --out /root/out ...` in tmux session 'train'.
 Box address: ~/data/vast-boxes/<label>.env (fetch_results.sh reads it).
 """
@@ -100,7 +100,7 @@ def main():
         ip = port = None
         for _ in range(20):
             for ip_, port_ in addrs:
-                if subprocess.run(ssh_cmd(ip_, port_) + ['true'], capture_output=True, timeout=60).returncode == 0:
+                if subprocess.run(ssh_cmd(ip_, port_) + ['true'], capture_output=True).returncode == 0:   # ConnectTimeout=15
                     ip, port = ip_, port_; break
             if ip:
                 break
@@ -115,15 +115,17 @@ def main():
     open(os.path.join(BOXES, label + '.env'), 'w').write(f'ID={iid}\nIP={ip}\nPORT={port}\n')
     branch = a.branch or subprocess.run(['git', '-C', REPO, 'branch', '--show-current'], capture_output=True, text=True).stdout.strip()
     with tempfile.TemporaryDirectory(dir=BOXES) as td:
-        bundle = os.path.join(td, 'eci.bundle')
-        subprocess.run(['git', '-C', REPO, 'bundle', 'create', bundle, branch], check=True, capture_output=True)
-        files = [bundle, os.path.join(HERE, 'box_setup.sh')] + ([os.path.expanduser(a.data_tar)] if a.data_tar else [])
+        code = os.path.join(td, 'code.tgz')   # only what training needs (the whole tree is ~450 MB)
+        subprocess.run(['git', '-C', REPO, 'archive', '--format=tar.gz', '-o', code, branch, 'train_ben',
+                        'models/lang_ben_r5_half_i8', 'models/lang_ben_r5_q_i8'], check=True)
+        files = [code, os.path.join(HERE, 'box_setup.sh')] + ([os.path.expanduser(a.data_tar)] if a.data_tar else [])
         scp = ['scp', '-q', '-i', KEY, '-o', 'IdentitiesOnly=yes', '-o', f'UserKnownHostsFile={os.path.expanduser("~/.ssh/known_hosts_vast_trideep")}', '-P', str(port)]
         subprocess.run(scp + files + [f'root@{ip}:/root/'], check=True)
     if a.data_tar and os.path.basename(a.data_tar) != 'data.tar':
         subprocess.run(ssh_cmd(ip, port) + [f'mv /root/{shlex.quote(os.path.basename(a.data_tar))} /root/data.tar'], check=True)
     du = os.environ.get('DATA_URL', '')
-    setup = f'BRANCH={shlex.quote(branch)} DATA_URL={shlex.quote(du)} bash /root/box_setup.sh 2>&1 | tail -4'
+    commit = subprocess.run(['git', '-C', REPO, 'rev-parse', '--short', branch], capture_output=True, text=True).stdout.strip()
+    setup = f'set -o pipefail; COMMIT={commit} DATA_URL={shlex.quote(du)} bash /root/box_setup.sh 2>&1 | tail -4'
     subprocess.run(ssh_cmd(ip, port) + [setup], check=True)
     run = f'cd /root/eci && python train_ben/train_crnn.py --out /root/out {a.train} 2>&1 | tee -a /root/out/train.out'
     subprocess.run(ssh_cmd(ip, port) + [f'tmux new -d -s train {shlex.quote(run)}'], check=True)
