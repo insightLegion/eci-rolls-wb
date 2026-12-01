@@ -1,4 +1,4 @@
-# 5. West Bengal (S25): current state, 1 Dec 2026
+# 5. West Bengal (S25): current state, 2 Dec 2026
 
 ## What is done
 
@@ -83,6 +83,36 @@ Rule test on the bucket records (808 parts counted on 1 Dec; records with `not_v
 
 So the check per PDF is: records, minus `not_voter_box`, minus repair entries, minus code `Q` = cover total. Codes `#`,
 `E` and `S` count as electors. The parts that differ (1-6 records) are the review list for missing or extra boxes.
+
+## Finding 4: a hand-checked set of 360 held-out boxes (2 Dec 2026)
+
+Three checkers compared 360 voter boxes with the print, field by field. The boxes come from 18 PDFs of held-out ACs
+(ac % 10 == 7), 20 random boxes per PDF. This set is an indicator. It is not the owner's gold set.
+
+- Set file: `~/data/ben-gold/gold_ben_v0.jsonl` (not in git). Tools: `train_ben/gold_ben.py` and `train_ben/bench_sets.py`.
+- 24 boxes have at least one wrong field in the `lbR5` output. 4 boxes have a field that the checkers cannot read.
+
+| Set | Record % | Unflagged right % | Flagged % | Silent errors | CPU-s (18 PDFs) |
+|---|---|---|---|---|---|
+| `lbR5` (production, stage1 0) | 93.61 | 98.21 | 84.44 | 1 | not measured |
+| `lbR5s` (stage1 2) | 93.61 | 98.29 | 18.61 | 5 | 1,373 |
+| `lbR5sm` (`lbR5s` + `ECI_BEN_S1_RISK=মু`) | 93.61 | 99.28 | 22.78 | 2 | 1,414 |
+
+- The three sets give the same values. Only the flags change.
+- On all 16,619 records of the 18 PDFs, `lbR5sm` flags 22.6 % of the records (`lbR5s`: 19.1 %).
+
+Errors that the checkers found:
+
+- Both CRNNs add a u-kar after ম in some Muslim names. The print shows মহাঃ, মকিম and মসলেম. The CRNNs read মুহাঃ, মুকিম
+  and মুসলেম. Tesseract reads them right. In stage 1, Tesseract does not run, so the error is silent.
+- ূ is read as ু (পুর্ণিমা for পূর্ণিমা). A chandrabindu is added that the print does not have.
+- The EPIC prefix IJT is read as UT, HJT or IUJT (5 boxes of one PDF).
+- A serial gets an extra 7 in front (63 is read as 7763).
+- A grey stamp ("UNDER ADJUDICATION") changes a name (সরদার is read as সুরদার).
+
+Why a lexicon does not find the u-kar error: the S25 output has মুকিম 1,274 times and মকিম 3 times. The models make the
+error every time, so the OCR output makes the wrong spelling look common. The lexicon guard with 85.8 million fields
+(`train_ben/build_lex.py`) and the new deletion check (`ECI_BEN_LEX_DEL`) catch 1 of the 15 wrong names.
 
 ## How to look at the data yourself
 

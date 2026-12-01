@@ -8,8 +8,9 @@ spend. Items 4-6 need GPU time, which costs money and needs the owner's approval
 `lbR5` was scored on gold with `stage1 2`, but production runs it with `--stage1 0` (the set has no `stage1_nohint`). On the
 parts tested, `stage1 2` gives the same values, far fewer flags and less CPU. See [05-west-bengal.md](05-west-bengal.md).
 
-- The set `lbR5s` (`lbR5` plus `"stage1_nohint": true`) is defined in `model_sets.json` on the local branch `lang-ben`. No
-  planner uses it yet.
+- The set `lbR5s` (`lbR5` plus `"stage1_nohint": true`) is in `model_sets.json`. No planner uses it yet.
+- The set `lbR5sm` (`lbR5s` plus `ECI_BEN_S1_RISK=মু`) also sends names with মু to Tesseract. On the hand-checked set it
+  has 2 silent errors (`lbR5s`: 5) for 3 % more CPU. See [05-west-bengal.md](05-west-bengal.md), Finding 4.
 - Run the owner's gold sets v1.1 and v2 with it, to get the record, unflagged, flag and silent numbers.
 - If the gold numbers hold, OCR S25 again with the new set. It costs about 37 % less CPU than the first run.
 
@@ -36,7 +37,13 @@ The held-out gold v2 (300 boxes, 10 ACs) gives 94.67 % record accuracy for `lbR5
 - synthetic lines: Bengali names in the roll's font (the print uses one font family), with the same noise and scale;
 - a third CRNN with a different shape (wider, or a transformer line reader like `vast/train_line5.py`), so the vote has
   three independent readers;
-- a Bengali `ECI_LINE5_CRNN` to take Tesseract's place, which also removes the CPU limit.
+- a Bengali `ECI_LINE5_CRNN` to take Tesseract's place, which also removes the CPU limit;
+- exact labels from digital rolls: Assam (S03) ACs 114-126 print Bengali rolls, and their 2027 drafts have a text layer
+  (`eci-rolls-all-cdn/pdf/S03-2027-DR/`). Render the pages, cut the lines and use the text as the label. The Gujarati
+  models of `eci-ocr-fast` are trained in this way. The font (SolaimanLipi) is not the West Bengal print font, so mix these
+  lines with real West Bengal lines.
+
+Tested and not useful (2 Dec 2026): OCRia-nano-1 `rec_world` reads 33 % of the Bengali val lines exactly (names 29 %).
 
 Each new model must keep the rules of the repo: int8 ONNX, a new frozen set, gold scores before any production run.
 
