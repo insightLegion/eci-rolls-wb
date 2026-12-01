@@ -49,6 +49,17 @@ Each split has `labels.jsonl` and `lines/*.png`. One row of `labels.jsonl`:
 - `reads` holds each engine's raw text for the crop: both CRNNs (full greedy decode) and Tesseract.
 - `img` includes `lines/`. The loader in `eciocr/train_englr/j4r3_crnn_box.py` reads `{dir}/lines/{img}`. A loader of that kind must remove the `lines/` prefix first.
 
+### First build (2 Dec 2026)
+
+- The build stopped on request when the train set had about 250k lines.
+- It made 255,450 train lines from 236 items and 20,830 held-out lines from 18 items.
+- No line had a character outside the charset.
+- The CPU time was about 128 s for each item (2 rolls of one part).
+- The tars are in the bucket at `from-box/ben-lines/ben_train.tar` (985 MB) and `from-box/ben-lines/ben_heldout.tar` (79 MB).
+- `stats.json` gives the counts for each field and `src`.
+
+In 22 SIR 2026 parts, production Tesseract returned empty text for many lines. Production flagged those fields, but the local run did not. The labels use the local run's flags, so the labels and crops agree.
+
 `heldout_boxes.jsonl` holds 400 random voter boxes from held-out ACs, for a gold set that people check by hand later. Each row has the PDF key, page, box, bbox and the record values. The PDFs are in `gold_pdfs/`. Each held-out item gives 20 candidate boxes. Two parts (`values_from`) use the production records, because the run stopped early.
 
 ## Run
