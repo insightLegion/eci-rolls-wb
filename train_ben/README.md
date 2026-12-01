@@ -49,7 +49,7 @@ Each split has `labels.jsonl` and `lines/*.png`. One row of `labels.jsonl`:
 - `reads` holds each engine's raw text for the crop: both CRNNs (full greedy decode) and Tesseract.
 - `img` includes `lines/`. The loader in `eciocr/train_englr/j4r3_crnn_box.py` reads `{dir}/lines/{img}`. A loader of that kind must remove the `lines/` prefix first.
 
-`heldout_boxes.jsonl` holds 400 random voter boxes from held-out ACs, for a gold set that people check by hand later. Each row has the PDF key, page, box, bbox and the record values. The PDFs are in `gold_pdfs/`.
+`heldout_boxes.jsonl` holds 400 random voter boxes from held-out ACs, for a gold set that people check by hand later. Each row has the PDF key, page, box, bbox and the record values. The PDFs are in `gold_pdfs/`. Each held-out item gives 20 candidate boxes. Two parts (`values_from`) use the production records, because the run stopped early.
 
 ## Run
 
