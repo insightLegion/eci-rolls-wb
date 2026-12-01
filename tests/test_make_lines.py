@@ -102,3 +102,10 @@ def test_relation_label_must_match():
 
 def test_sampling_is_by_crop_hash():
     assert M.keep_agree('00000004' + '0' * 24, 'name') and not M.keep_agree('00000005' + '0' * 24, 'name')
+
+
+def test_xroll_value_must_be_the_whole_read_value():
+    r = rec(flags=['name'])
+    for e in ('crnn_a', 'crnn_b', 'tess'): r['line_reads'][e]['line0'] = 'নাম : মামুনি অধিকারী য'   # the crop prints a stray 'য'
+    other = dict(roll='S25-2025-FIR', epic='NEV1667500', name='মামুনি অধিকারী', flags=[])
+    assert 'name' not in by_field(M.label_box(r, M.build_index([other])))

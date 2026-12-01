@@ -80,7 +80,7 @@ def plausible(text, role, v, maj, reads, crnn):
     CRNNs do not agree with each other. CRNNs that agree on another text mostly see another print (the other roll prints a
     corrected or different spelling: 'নিমল' here, 'নির্মল' there), so the other roll's value is then not this crop's text."""
     val = v.get(VALUE.get(role, ''), '')
-    if any(text == r for r in reads) or (len(val) >= 2 and any(val in r for r in reads)): return True
+    if any(text == r for r in reads) or (val and any(split(r)[1] == val for r in reads)): return True   # value part, not a substring
     return len(set(crnn)) > 1 and Levenshtein.distance(text, maj) <= 2
 
 
