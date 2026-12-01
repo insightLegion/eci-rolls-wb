@@ -1578,6 +1578,29 @@ def post_rules(recs, sir_roll):
     return dict(n)
 
 
+SERIAL_SUFFIX = os.environ.get('ECI_SERIAL_SUFFIX', '0') == '1'
+
+
+def serial_suffix(recs):
+    """ECI_SERIAL_SUFFIX (2026-12-01, West Bengal SSR 2025: the serial frame has a different width in each box and a frame
+    edge is read as leading digits, '71' for 1, '7728' for 28): a serial that is not the expected one (previous + 1; the first
+    record: 1) but whose reading ENDS with it takes that suffix, when the next serial (or the one after it) confirms the
+    expected value. The value stays a part of the reading; the reading is kept in serial_by_suffix. Returns the number fixed."""
+    s = [int(r['serial_no']) if r['serial_no'].isdigit() else None for r in recs]
+    n = 0
+    for i, r in enumerate(recs):
+        exp = 1 if i == 0 else (s[i - 1] + 1 if s[i - 1] is not None else None)
+        if exp is None or s[i] is None or s[i] == exp or not r['serial_no'].endswith(str(exp)):
+            continue
+        if not any(i + k < len(s) and s[i + k] == exp + k for k in (1, 2)):
+            continue
+        r['serial_by_suffix'] = r['serial_no']
+        r['serial_no'] = str(exp)
+        s[i] = exp
+        n += 1
+    return n
+
+
 def sequence_confirm(recs):
     """SIR: a serial_no flagged only by engine disagreement is confirmed when BOTH neighbours in reading order
     agree (prev + 1 == serial == next - 1; first record: serial 1 and next 2). Returns the number confirmed."""
@@ -2017,6 +2040,8 @@ def main():
             if a.draft_records and recs:
                 info['draft_fill'] = draft_fill(recs, a.draft_records)
             if kind == 'SIR' and recs:
+                if SERIAL_SUFFIX:
+                    info['serial_suffix'] = serial_suffix(recs)
                 info['serial_check'] = serial_check(recs)
                 info['serial_check']['confirmed_by_sequence'] = sequence_confirm(recs)
             vp = [p for p in pages if p['boxes']]
