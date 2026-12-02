@@ -1,0 +1,21 @@
+{
+ "size": "half",
+ "H": 48,
+ "n_out": 187,
+ "args": {
+  "data": "/home/trideep/data/ben-train/easy:45000,/home/trideep/data/ben-train/hard",
+  "val": "/home/trideep/data/ben-train/val",
+  "out": "/home/trideep/data/ben-train-runs/cpu-half",
+  "size": "half",
+  "epochs": 5,
+  "bs": 64,
+  "lr": 0.0003,
+  "init": "models/lang_ben_r5_half_i8",
+  "amp": false,
+  "workers": 2,
+  "stamp": 0.05,
+  "val_max": 6000,
+  "seed": 0,
+  "charset": "/home/trideep/eci-rolls/models/lang_ben_r5_half_i8/charset.json"
+ }
+}

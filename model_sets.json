@@ -1836,6 +1836,55 @@
    "lang_ben_r5_q_i8": "65fc08649910a35a"
   }
  },
+ "lbR6c": {
+  "about": "Candidate (trideep 2026-12-02, NOT gold-scored by the owner: run gold v1.1 / v2 before any use). lbR5sm rules (stage1_nohint, ECI_BEN_S1_RISK='মু', ECI_SERIAL_SUFFIX=1) with both CRNNs fine-tuned from lbR5 on CPU (train_ben/train_crnn.py --init lbR5, 5 epochs of 45,000 easy + 27,004 hard lines, lr 3e-4, bs 64; data: train_ben/make_lines.py, 255,450 S25 lines of non-held-out ACs, labels = lbR5 agreement or the same EPIC unflagged in another S25 roll). Held-out lines (20,830, ac % 10 == 7): half 97.34 -> 99.50 %, q 95.29 -> 98.91 %. Indicator set gold_ben_v0 (360 held-out boxes checked by hand): 96.94 % record, 99.68 % unflagged, 13.61 % flagged, 1 silent (lbR5 production: 93.61 %, 84.44 %, 1 silent).",
+  "models": [
+   "lang_ben_r6c_half_i8",
+   "lang_ben_r6c_q_i8"
+  ],
+  "sha256_16": {
+   "lang_ben_r6c_half_i8": "ccbce9c0e6d42f7e",
+   "lang_ben_r6c_q_i8": "0f2aff84ebcc70e8",
+   "ben_lex.json": "a614fc12184dc934"
+  },
+  "hints": "none",
+  "stage1": 2,
+  "stage1_nohint": true,
+  "lang": "BEN",
+  "aux": [
+   "ben_lex.json"
+  ],
+  "env": {
+   "ECI_ENG_NOHINT": "1",
+   "ECI_BEN_COMP": "1",
+   "ECI_BEN_TOP_CELLS": "0.15",
+   "ECI_BEN_PITCH": "0.1086",
+   "ECI_BEN_LEX": "<models>/ben_lex.json",
+   "ECI_BEN_STAMP_FLAG": "relation_name",
+   "ECI_BEN_HOUSE_PUNCT": "1",
+   "ECI_BEN_CTCVAR": "-5",
+   "ECI_BEN_COMP_DOT": "1",
+   "ECI_BEN_HOUSE_1BD": "1",
+   "ECI_RESCALE_H": "0",
+   "ECI_CODE_VALID": "0",
+   "ECI_PARTNO_LIST": "0",
+   "ECI_DIGIT_CRNN": "",
+   "ECI_BEN_S1_RISK": "মু",
+   "ECI_SERIAL_SUFFIX": "1"
+  },
+  "tessdata": "ben + eng traineddata (apt tesseract-ocr-ben)",
+  "gold": {
+   "source": "not run (owner gold); indicator: gold_ben_v0 360 boxes 96.94 % record, 99.68 % unflagged, 13.61 % flagged, 1 silent"
+  },
+  "charset_sha256_16": {
+   "lang_ben_r6c_half_i8": "65fc08649910a35a",
+   "lang_ben_r6c_q_i8": "65fc08649910a35a"
+  },
+  "arch_sha256_16": {
+   "lang_ben_r6c_half_i8": "56400e5d25046cf6",
+   "lang_ben_r6c_q_i8": "404aae86e75a9bdb"
+  }
+ },
  "oriN4s": {
   "about": "Odisha SIR Odia (lang-ori round 5 oriN4s, owner 2026-11-26 deploy; silent-first: 0 silent on gold, high flag rate accepted - unflagged 100 % on gold). No hints (no 2027 Odia roll). 2 int8 CRNNs (r11 half + quarter, fine-tuned on real + Opus labels + rare-cluster synth) + Tesseract ori/eng; no cascade (stage1 0, all engines read every box). Serial / EPIC from Tesseract (ECI_ORI_TESS_NUM, the print's Latin digit font is unseen by the CRNNs); Odia parse fixes (ORI_FIX), house/age Latin by CRNN unanimity (ORI_DIGITS), out-of-lexicon name flag (ECI_ORI_LEX=F, ori_lex.json in the engine), component line slicing (ORI_SLICE, ORI_SPLIT2). Native-resolution pages (ECI_RESCALE_H=0). Engine branch lang-ori c02dd0a. Gold (696 boxes, ACs 1 35 64 91 106 124): record 94.54 %, unflagged 100 % (233 unflagged records, 0 silent), flag 66.52 %, EPIC 100 %. Held-out flag 82.1 %.",
   "models": [
