@@ -96,9 +96,11 @@ Three checkers compared 360 voter boxes with the print, field by field. The boxe
 |---|---|---|---|---|---|
 | `lbR5` (production, stage1 0) | 93.61 | 98.21 | 84.44 | 1 | not measured |
 | `lbR5s` (stage1 2) | 93.61 | 98.29 | 18.61 | 5 | 1,373 |
-| `lbR5sm` (`lbR5s` + `ECI_BEN_S1_RISK=মু`) | 93.61 | 99.28 | 22.78 | 2 | 1,414 |
+| `lbR5sm` (`lbR5s` + `ECI_BEN_S1_RISK=মু` + `ECI_SERIAL_SUFFIX=1`) | 94.17 | 99.28 | 22.78 | 2 | 1,414 |
+| `lbR6c` (`lbR5sm` rules + both CRNNs fine-tuned from `lbR5`) | 96.94 | 99.68 | 13.61 | 1 | 1,390 |
 
-- The three sets give the same values. Only the flags change.
+- `lbR5`, `lbR5s` and `lbR5sm` without the serial rule give the same values. Only the flags change.
+- `lbR6c`: held-out line accuracy half 97.34 → 99.50 %, q 95.29 → 98.91 % (20,830 lines). Night report: pub.s1d.me.
 - On all 16,619 records of the 18 PDFs, `lbR5sm` flags 22.6 % of the records (`lbR5s`: 19.1 %).
 
 Errors that the checkers found:
